@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quran Teacher AI</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: sans-serif;
+  background: #f2f7f3;
+  color: #183b2b;
+}
+
+header {
+  background: #075c40;
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+}
+
+header h1 {
+  margin: 0;(
+}
+
+main {
+  padding: 18px;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  box-shadow: 0 3px 12px #00000010;
+}
+
+h2 {
+  font-size: 20px;
+}
+
+.arabic {
+  font-size: 27px;
+  line-height: 2.3;
+  text-align: center;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: #087a52;
+  color: white;
+  font-size: 17px;
+  margin-top: 10px;
+}
+
+.secondary {
+  background: #dcece3;
+  color: #075c40;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #667;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>قرآن ٹیچر AI</h1>
+  <p>آپ کا ذاتی قرآن استاد</p>
+</header>
+
+<main>
+
+<div class="card">
+  <h2>خوش آمدید</h2>
+  <p>اپنی تلاوت کی مشق شروع کریں۔</p>
+</div>
+
+<div class="card">
+  <h2>قرآن کی تلاوت</h2>
+  <p class="arabic">
+    بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+  </p>
+  <button>تلاوت شروع کریں</button>
+</div>
+
+<div class="card">
+  <h2>اپنی غلطیاں چیک کریں</h2>
+  <button>AI سے قرآن سنوائیں</button>
+  <button class="secondary">حفظ کا ٹیسٹ</button>
+</div>
+
+<div class="card">
+  <h2>غلطیوں کے رنگ</h2>
+  <p>🔴 لفظی غلطی</p>
+  <p>🟠 بھولنے کی غلطی</p>
+  <p>🔵 تجوید کی غلطی</p>
+  <p>🟢 درست تلاوت</p>
+</div>
+
+</main>
+
+<footer>
+  Quran Teacher AI © 2026
+</footer>
+
+<div class="card">
+  <h2>🎙️ اپنی تلاوت سنائیں</h2>
+
+  <p id="micStatus">
+    مائیکروفون شروع کرنے کے لیے بٹن دبائیں۔
+  </p>
+
+  <button id="startMic">
+    🎙️ تلاوت شروع کریں
+  </button>
+
+  <button id="stopMic" class="secondary" disabled>
+    ⏹️ ریکارڈنگ بند کریں
+  </button>
+</div>
+
+<script>
+let recorder;
+let audioChunks = [];
+
+const startBtn = document.getElementById("startMic");
+const stopBtn = document.getElementById("stopMic");
+const statusText = document.getElementById("micStatus");
+
+startBtn.onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    audioChunks = [];
+    recorder = new MediaRecorder(stream);
+
+    recorder.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        audioChunks.push(event.data);
+      }
+    };
+
+    recorder.onstop = () => {
+      const audioBlob = new Blob(audioChunks, {
+        type: recorder.mimeType
+      });
+
+      const audioURL = URL.createObjectURL(audioBlob);
+
+      statusText.innerHTML =
+        "ریکارڈنگ مکمل ہوگئی۔ آپ اپنی آواز سن سکتے ہیں۔";
+
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.src = audioURL;
+      audio.style.width = "100%";
+
+      statusText.appendChild(audio);
+
+      stream.getTracks().forEach(track => track.stop());
+    };
+
+    recorder.start();
+
+    statusText.textContent = "آپ کی تلاوت ریکارڈ ہو رہی ہے...";
+    startBtn.disabled = true;
+    stopBtn.disabled = false;
+
+  } catch (error) {
+    statusText.textContent =
+      "مائیکروفون کی اجازت نہیں ملی۔ HTTPS پر کھول کر اجازت دیں۔";
+  }
+};
+
+stopBtn.onclick = () => {
+  if (recorder && recorder.state === "recording") {
+    recorder.stop();
+  }
+
+  startBtn.disabled = false;
+  stopBtn.disabled = true;
+};
+</script>
+
+</body>
+</html>
